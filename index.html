@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Abstract Hearts Motion - Happy Birthday</title>
+  <style>
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      height: 100%;
+      background: black;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    /* Container for desktop size */
+    .container {
+      width: 900px;
+      max-width: 95vw;
+      position: relative;
+      z-index: 10;
+      text-align: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      filter: blur(5px) brightness(0.9);
+      z-index: 1;
+    }
+
+    .message-box {
+      position: relative;
+      background-color: black;
+      padding: 2.3rem 3.2rem 3rem 3.2rem;
+      border-radius: 20px;
+      box-shadow:
+        0 0 20px 6px rgba(255, 255, 255, 0.85),
+        0 0 50px 14px rgba(255, 255, 255, 0.4);
+      color: white;
+      font-size: 2.6rem;
+      font-weight: 700;
+      user-select: none;
+      max-width: 600px;
+      margin: 0 auto;
+      backdrop-filter: brightness(1.1);
+      cursor: default;
+      letter-spacing: 0.05em;
+      text-shadow:
+        0 0 10px white,
+        0 0 20px white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.7rem;
+    }
+
+    /* White heart in top right corner */
+    .message-box::before {
+      content: "❤";
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 1.6rem;
+      color: white;
+      filter: drop-shadow(0 0 5px white);
+      user-select: none;
+      animation: heartbeat 2.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% {
+        transform: scale(1);
+      }
+      25% {
+        transform: scale(1.25);
+      }
+      50% {
+        transform: scale(1);
+      }
+      75% {
+        transform: scale(1.15);
+      }
+    }
+
+    /* Image container below birthday text */
+    .image-container {
+      width: 180px;
+      max-width: 100%;
+      height: 180px;
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow:
+        0 0 12px 4px rgba(255, 255, 255, 0.6),
+        0 0 18px 6px rgba(255, 255, 255, 0.3);
+      user-select: none;
+      cursor: default;
+      transition: box-shadow 0.3s ease;
+    }
+    .image-container:hover {
+      box-shadow:
+        0 0 20px 8px #6a0dad,
+        0 0 28px 12px #1e90ff;
+    }
+    .image-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 20px;
+      pointer-events: none;
+      user-select: none;
+      transform: rotate(90deg);
+    }
+
+    /* Letter icon button */
+    button.open-letter {
+      font-size: 4.5rem;
+      background: transparent;
+      border: none;
+      color: white;
+      cursor: pointer;
+      padding: 0;
+      width: 1em;
+      height: 1em;
+      line-height: 1em;
+      transition: transform 0.3s ease, color 0.3s ease;
+      user-select: none;
+      filter: drop-shadow(0 0 8px white);
+    }
+    button.open-letter:hover,
+    button.open-letter:focus {
+      outline: none;
+      color: #6a0dad;
+      transform: scale(1.5);
+      filter: drop-shadow(0 0 20px #6a0dad);
+    }
+
+    /* Letter modal overlay */
+    .letter-overlay {
+      --width: 450px;
+      --height: 600px;
+      position: fixed;
+      top: 50%; left: 50%;
+      width: var(--width);
+      height: var(--height);
+      background: #111;
+      border-radius: 30px;
+      box-shadow:
+        0 0 30px 15px rgba(255, 255, 255, 0.1),
+        inset 0 0 50px 2px rgba(255, 255, 255, 0.2);
+      transform-style: preserve-3d;
+      transform-origin: top center;
+      transform: translate(-50%, -50%) rotateX(-90deg);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.5s ease 0.4s;
+      z-index: 100;
+      user-select: text;
+      display: flex;
+      flex-direction: column;
+    }
+    .letter-overlay.open {
+      transform: translate(-50%, -50%) rotateX(0deg);
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+
+    /* Letter content */
+    .letter-content {
+      padding: 2rem 2.5rem 3rem 2.5rem;
+      overflow-y: auto;
+      color: #eee;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      flex-grow: 1;
+      letter-spacing: 0.02em;
+      white-space: pre-line;
+    }
+
+    /* Letter header */
+    .letter-header {
+      border-bottom: 1px solid #444;
+      padding: 1.3rem 2.5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #6a0dad;
+      text-align: center;
+      user-select: none;
+      letter-spacing: 0.1em;
+    }
+
+    /* Close button */
+    .btn-close {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #bbb;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.3s ease;
+      z-index: 110;
+    }
+    .btn-close:hover,
+    .btn-close:focus {
+      color: white;
+      outline: none;
+    }
+
+    /* Custom scrollbar for letter content (optional) */
+    .letter-content::-webkit-scrollbar {
+      width: 7px;
+    }
+    .letter-content::-webkit-scrollbar-track {
+      background: #222;
+      border-radius: 10px;
+    }
+    .letter-content::-webkit-scrollbar-thumb {
+      background: #6a0dad;
+      border-radius: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container {
+        width: 95vw;
+      }
+      .message-box {
+        font-size: 2rem;
+        max-width: 100%;
+        padding: 1.6rem 2rem 2.5rem 2rem;
+      }
+      button.open-letter {
+        font-size: 3.6rem;
+      }
+      .letter-overlay {
+        --width: 90vw;
+        --height: 75vh;
+        border-radius: 20px;
+      }
+      .letter-content {
+        font-size: 0.95rem;
+      }
+      .image-container {
+        width: 140px;
+        height: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heartCanvas"></canvas>
+
+  <div class="container" role="main">
+    <div class="message-box" aria-label="Happy Birthday greeting with letter button and image">
+      <div>Happy Birthday My Love</div>
+      <div class="image-container" aria-label="Birthday image">
+        <img src="Bdayproj.jpg" alt="Birthday themed image" />
+      </div>
+      <button class="open-letter" aria-haspopup="dialog" aria-controls="birthdayLetter" aria-expanded="false" type="button" title="Open Letter" aria-label="Open birthday letter">
+        &#9993;
+      </button>
+    </div>
+  </div>
+
+  <aside class="letter-overlay" role="dialog" aria-modal="true" aria-labelledby="letterTitle" id="birthdayLetter" tabindex="-1">
+    <button class="btn-close" aria-label="Close letter">&times;</button>
+    <header class="letter-header" id="letterTitle">A Special Birthday Letter</header>
+    <section class="letter-content">
+Happy birthday, my love, my sweeteet win. In every hardship life throws, its your love I find within. We have battled through lag,spikes through highs and low, but with you, every second beautifully flows. Beyond the pixels and the screen we share Its your laugh, your light, your love that is always there. Youre my safe zone, my spark, the one I'll chose even when the game is done and we are back to start.my forever, my world, my love, my everything
+    </section>
+  </aside>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('heartCanvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * window.devicePixelRatio;
+        canvas.height = height * window.devicePixelRatio;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      function drawHeart(ctx, x, y, size, color, alpha = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
+        ctx.beginPath();
+
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(0, -0.3, -0.6, -0.9, -1, -0.5);
+        ctx.bezierCurveTo(-1.4, -0.1, -1, 0.6, 0, 1);
+        ctx.bezierCurveTo(1, 0.6, 1.4, -0.1, 1, -0.5);
+        ctx.bezierCurveTo(0.6, -0.9, 0, -0.3, 0, 0);
+        ctx.closePath();
+
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 18;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      class Heart {
+        constructor() {
+          this.reset();
+        }
+
+        reset() {
+          this.x = Math.random() * width;
+          this.y = height + 40 + Math.random() * 100;
+          this.size = 25 + Math.random() * 40;
+          this.color = Heart.colors[Math.floor(Math.random() * Heart.colors.length)];
+          this.speed = 1.2 + Math.random() * 1.7;
+          this.direction = (Math.random() - 0.5) * 0.7;
+          this.alpha = 0.4 + Math.random() * 0.65;
+          this.alphaChange = 0.002 + Math.random() * 0.003;
+
+          this.angle = Math.random() * Math.PI * 2;
+          this.angularSpeed = (Math.random() - 0.5) * 0.007;
+
+          this.born = 0;
+          this.lifeTime = 700 + Math.random() * 700;
+        }
+
+        update() {
+          this.x += this.direction * 3;
+          this.y -= this.speed;
+          this.alpha += this.alphaChange;
+          if (this.alpha >= 1 || this.alpha <= 0.3) this.alphaChange *= -1;
+          this.angle += this.angularSpeed;
+
+          this.born++;
+          if (this.y < -this.size * 2 || this.born > this.lifeTime) {
+            this.reset();
+          }
+        }
+
+        draw(ctx) {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(Math.sin(this.angle) * 0.15);
+          drawHeart(ctx, 0, 0, this.size * 0.14, this.color, this.alpha);
+          ctx.restore();
+        }
+      }
+
+      Heart.colors = ['#6a0dad', '#1e90ff', 'white'];
+
+      const hearts = [];
+      const heartsCount = 120;
+
+      for (let i = 0; i < heartsCount; i++) {
+        hearts.push(new Heart());
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (const heart of hearts) {
+          heart.update();
+          heart.draw(ctx);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+
+      const openBtn = document.querySelector('button.open-letter');
+      const letterOverlay = document.querySelector('.letter-overlay');
+      const closeBtn = document.querySelector('.btn-close');
+
+      function trapFocus(element) {
+        const focusableEls = element.querySelectorAll(`a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [tabindex="0"], [contenteditable]`);
+        const firstFocusableEl = focusableEls[0];
+        const lastFocusableEl = focusableEls[focusableEls.length - 1];
+
+        function handleFocus(e) {
+          if (e.key === 'Tab' || e.keyCode === 9) {
+            if (e.shiftKey) {
+              if (document.activeElement === firstFocusableEl) {
+                e.preventDefault();
+                lastFocusableEl.focus();
+              }
+            } else {
+              if (document.activeElement === lastFocusableEl) {
+                e.preventDefault();
+                firstFocusableEl.focus();
+              }
+            }
+          }
+          if (e.key === 'Escape' || e.key === 'Esc') {
+            closeLetter();
+          }
+        }
+
+        element.addEventListener('keydown', handleFocus);
+
+        return () => {
+          element.removeEventListener('keydown', handleFocus);
+        };
+      }
+
+      let removeTrapFocusListener;
+
+      function openLetter() {
+        letterOverlay.classList.add('open');
+        openBtn.setAttribute('aria-expanded', 'true');
+        letterOverlay.focus();
+        removeTrapFocusListener = trapFocus(letterOverlay);
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLetter() {
+        letterOverlay.classList.remove('open');
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus();
+        if (removeTrapFocusListener) removeTrapFocusListener();
+        document.body.style.overflow = '';
+      }
+
+      openBtn.addEventListener('click', openLetter);
+      closeBtn.addEventListener('click', closeLetter);
+
+      letterOverlay.addEventListener('click', (e) => {
+        if (e.target === letterOverlay) {
+          closeLetter();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
